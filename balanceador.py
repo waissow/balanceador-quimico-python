@@ -11,8 +11,14 @@ e ele devolve os menores coeficientes inteiros, com a conferência
 com frações exatas (módulo fractions), do jeito que a álgebra pede.
 
 Uso interativo: python3 balanceador.py   (digite 'sair' pra encerrar)
+
+No terminal, a apresentação segue o design system da Web Wild: lava
+amarelo/laranja nos títulos e destaques, quadriculado discreto no
+cabeçalho. Fora de um TTY (pipe, arquivo, script) ou com NO_COLOR
+definido, a saída é texto puro, sem nenhum código ANSI.
 """
 
+import os
 import re
 import sys
 from fractions import Fraction
@@ -229,20 +235,164 @@ def resolver(equacao):
     return "\n".join(saida)
 
 
+# ------------------------------------------- apresentação (Web Wild)
+
+# Tokens do design system Web Wild traduzidos pra ANSI truecolor:
+# lava #ff5e00 -> #ffb300 -> #ffe600, muted #a8a8b8,
+# lava suave #ffd27a, perigo #ff8a8a, sucesso #22c55e.
+_LAVA = ((255, 94, 0), (255, 179, 0), (255, 230, 0))
+_MUTED = (168, 168, 184)
+_LAVA_SUAVE = (255, 210, 122)
+_PERIGO = (255, 138, 138)
+_SUCESSO = (34, 197, 94)
+_RESET = "\033[0m"
+
+
+def _cor_ativa(stream):
+    """Cor só em TTY de verdade, sem NO_COLOR e fora de TERM=dumb."""
+    if "NO_COLOR" in os.environ or os.environ.get("TERM") == "dumb":
+        return False
+    try:
+        return bool(stream.isatty())
+    except (AttributeError, ValueError):
+        return False
+
+
+def _rgb(cor, texto, negrito=False, discreto=False):
+    estilo = ("1;" if negrito else "") + ("2;" if discreto else "")
+    r, g, b = cor
+    return f"\033[{estilo}38;2;{r};{g};{b}m{texto}{_RESET}"
+
+
+def _gradiente_lava(texto):
+    """Título no gradiente lava da Web Wild, caractere a caractere."""
+    letras = [c for c in texto if not c.isspace()]
+    total = max(len(letras) - 1, 1)
+    saida, posicao = [], 0
+    for c in texto:
+        if c.isspace():
+            saida.append(c)
+            continue
+        trecho = posicao / total * (len(_LAVA) - 1)
+        i = min(int(trecho), len(_LAVA) - 2)
+        fracao = trecho - i
+        cor = tuple(round(a + (b - a) * fracao)
+                    for a, b in zip(_LAVA[i], _LAVA[i + 1]))
+        saida.append(_rgb(cor, c, negrito=True))
+        posicao += 1
+    return "".join(saida)
+
+
+def _quadriculado(cor):
+    """O quadriculado do site, em caracteres e sem exagero."""
+    linha = "+ · " * 10 + "+"
+    if not cor:
+        return linha
+    return "".join(
+        _rgb(_LAVA[1], c, discreto=True) if c == "+"
+        else _rgb(_MUTED, c, discreto=True)
+        for c in linha)
+
+
+def _cabecalho(cor):
+    titulo = "Balanceador químico"
+    assinatura = "Web Wild"
+    subtitulo = "frações exatas, conferência átomo por átomo"
+    if cor:
+        titulo = _gradiente_lava(titulo)
+        assinatura = _rgb(_LAVA_SUAVE, assinatura)
+        subtitulo = _rgb(_MUTED, subtitulo)
+    return "\n".join((
+        _quadriculado(cor),
+        titulo,
+        f"{assinatura} · {subtitulo}",
+        _quadriculado(cor),
+    ))
+
+
+def _destacar_equacao(linha):
+    """Coeficientes e seta em lava; o resto no texto padrão."""
+    linha = re.sub(r"(^| \+ )(\d+)",
+                   lambda m: m.group(1) + _rgb(_LAVA[1], m.group(2),
+                                                negrito=True),
+                   linha)
+    linha = linha.replace(" -> ", " " + _rgb(_LAVA[0], "->",
+                                              negrito=True) + " ")
+    linha = linha.replace(" + ", " " + _rgb(_MUTED, "+") + " ")
+    return linha
+
+
+def _destacar_conferencia(linha):
+    return re.sub(
+        r"^(\s*)(\S+)(\s+\d+\s*=\s*\d+\s*)(✓)$",
+        lambda m: (m.group(1) + _rgb(_LAVA_SUAVE, m.group(2))
+                   + _rgb(_MUTED, m.group(3))
+                   + _rgb(_SUCESSO, m.group(4))),
+        linha)
+
+
+def _apresentar(texto, cor):
+    """Resultado com destaque no terminal; texto puro fora dele."""
+    if not cor:
+        return texto
+    linhas = texto.split("\n")
+    linhas[0] = _destacar_equacao(linhas[0])
+    linhas[1:] = [_destacar_conferencia(linha) for linha in linhas[1:]]
+    return "\n".join(linhas)
+
+
+def _erro(mensagem, cor):
+    rotulo = _rgb(_PERIGO, "erro:", negrito=True) if cor else "erro:"
+    return f"{rotulo} {mensagem}"
+
+
+def _ajuda(cor):
+    linhas = [
+        "Uso:",
+        '  python3 balanceador.py "H2 + O2 -> H2O"',
+        '  python3 balanceador.py "C6H12O6 + O2 -> CO2 + H2O"',
+        "  python3 balanceador.py            # modo interativo",
+        "",
+        "Aceita parênteses (Ca(OH)2), estado físico (H2(g)) e =, → ou ->.",
+        "NO_COLOR=1 desliga as cores; em pipe a saída já sai em texto puro.",
+    ]
+    if cor:
+        linhas[0] = _rgb(_LAVA[1], linhas[0], negrito=True)
+    return "\n".join(linhas)
+
+
 def main(argv):
-    if len(argv) > 1:
-        try:
-            print(resolver(" ".join(argv[1:])))
-        except ErroEquacao as erro:
-            print(f"erro: {erro}", file=sys.stderr)
-            return 1
+    if argv[1:] in (["-h"], ["--help"]):
+        cor = _cor_ativa(sys.stdout)
+        if sys.stdout.isatty():
+            print(_cabecalho(cor), "\n")
+        print(_ajuda(cor))
         return 0
 
-    print("Balanceador químico — digite a equação (ex.: H2 + O2 -> H2O).")
-    print("Digite 'sair' pra encerrar.\n")
+    if len(argv) > 1:
+        cor = _cor_ativa(sys.stdout)
+        try:
+            resultado = resolver(" ".join(argv[1:]))
+        except ErroEquacao as erro:
+            print(_erro(erro, _cor_ativa(sys.stderr)), file=sys.stderr)
+            return 1
+        if sys.stdout.isatty():
+            print(_cabecalho(cor), "\n")
+        print(_apresentar(resultado, cor))
+        return 0
+
+    cor = _cor_ativa(sys.stdout)
+    if sys.stdout.isatty():
+        print(_cabecalho(cor))
+        print("Digite a equação (ex.: H2 + O2 -> H2O).")
+        print("Digite 'sair' pra encerrar.\n")
+    else:
+        print("Balanceador químico — digite a equação (ex.: H2 + O2 -> H2O).")
+        print("Digite 'sair' pra encerrar.\n")
+    prompt = _rgb(_LAVA[1], "equação>", negrito=True) + " " if cor else "equação> "
     while True:
         try:
-            entrada = input("equação> ").strip()
+            entrada = input(prompt).strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
@@ -251,9 +401,9 @@ def main(argv):
         if not entrada:
             continue
         try:
-            print(resolver(entrada), "\n")
+            print(_apresentar(resolver(entrada), cor), "\n")
         except ErroEquacao as erro:
-            print(f"erro: {erro}\n")
+            print(_erro(erro, cor), "\n")
     return 0
 
 

@@ -1,41 +1,37 @@
+![Balanceador Químico em Python — Web Wild](banner-balanceador-quimico-python.jpg)
+
 # Balanceador Químico em Python
 
-![Balanceador Químico — equação balanceada com frações exatas](imagens/capa.jpg)
+Balancear equação na mão é chutar coeficiente, conferir átomo, voltar e ajustar — fiz isso mil vezes. Como estudo Engenharia de IA & Química, resolvi do meu jeito: escrevi um programa que faz a conta com álgebra, sem chute e sem arredondamento, e ainda mostra a conferência átomo por átomo pra eu não confiar de olhos fechados.
 
-Balancear equação na mão é aquele exercício que todo mundo da química já fez mil vezes: chuta coeficiente, confere átomo, volta, ajusta... Eu estudo Engenharia de IA & Química, então resolvi do meu jeito — escrevi o programa que faz a conta do jeito certo, com álgebra, e ainda mostra a conferência pra eu não confiar de olhos fechados.
-
-## Como usar
+## Como uso
 
 ```bash
-python3 balanceador.py "H2 + O2 -> H2O"
 python3 balanceador.py "C6H12O6 + O2 -> CO2 + H2O"
-python3 balanceador.py            # modo interativo
+python3 balanceador.py            # modo interativo, 'sair' encerra
 ```
 
 ```
 $ python3 balanceador.py "C6H12O6 + O2 -> CO2 + H2O"
 C6H12O6 + 6O2 -> 6CO2 + 6H2O
-  C    6 = 6   ✓
-  H   12 = 12  ✓
-  O   18 = 18  ✓
+  C     6 = 6   ✓
+  H    12 = 12  ✓
+  O    18 = 18  ✓
 ```
 
-Aceita a equação do jeito que você escreve no caderno: com coeficiente já colocado (ele ignora e recalcula), com estado físico `H2(g) + O2(g) -> H2O(l)`, com `=` ou `→` no lugar da seta.
+Escrevo a equação do jeito que escrevo no caderno e ele entende:
 
-## O que sabe fazer
-
-- Fórmula com parênteses: `Ca(OH)2 + HCl -> CaCl2 + H2O`
-- Combustão completa: `C2H6 + O2 -> CO2 + H2O` vira `2C2H6 + 7O2 -> 4CO2 + 6H2O`, sem fração no meio
-- Erro claro quando não fecha: se um elemento só aparece de um lado, ele avisa — átomo não some nem aparece do nada
-- Conferência átomo por átomo no final, igual a gente faz no caderno
+- Parênteses: `Ca(OH)2 + HCl -> CaCl2 + H2O` vira `Ca(OH)2 + 2HCl -> CaCl2 + 2H2O`
+- Estado físico: `H2(g) + O2(g) -> H2O(l)` — ele ignora o estado e balanceia
+- `=`, `→` ou `->` tanto faz, e coeficiente que eu já tiver colocado ele recalcula
+- Maiúscula importa: `Co` é cobalto, `CO` é carbono + oxigênio
+- Se um elemento só aparece de um lado, ele avisa em vez de inventar número — átomo não some nem aparece do nada
 
 ## Como funciona
 
-Nada de chute: cada elemento vira uma linha de um sistema linear (reagente positivo, produto negativo) e o programa resolve com **frações exatas** do módulo `fractions` — eliminação de Gauss sem arredondar nada no caminho. No fim, multiplica pelo mmc dos denominadores e divide pelo mdc, que é onde saem os menores inteiros.
+Cada elemento vira uma linha de um sistema linear (reagente positivo, produto negativo) e eu resolvo com **frações exatas** do módulo `fractions` — eliminação de Gauss sem arredondar nada no caminho. No fim, multiplico pelo mmc dos denominadores e divido pelo mdc: saem os menores coeficientes inteiros, tipo `2C2H6 + 7O2 -> 4CO2 + 6H2O` sem fração no meio.
 
-Só biblioteca padrão. Um arquivo só, `balanceador.py`, comentado pra quem quiser ler e aprender junto.
-
-Detalhe que importa: símbolo é sensível a maiúscula. `Co` é cobalto; `CO` é carbono + oxigênio. O parser respeita isso.
+Só biblioteca padrão, um arquivo só. No terminal ele veste o design system da minha Web Wild — lava amarelo/laranja nos destaques, quadriculado discreto no cabeçalho. Com `NO_COLOR=1` ou jogando a saída pra pipe/arquivo, sai texto puro, sem código ANSI.
 
 ## Testes
 
@@ -49,4 +45,4 @@ MIT — pode usar, estudar e adaptar. Se for da química também, me conta o que
 
 ---
 
-[Walysson Lima](https://github.com/waissow) · Fortaleza/CE · Engenharia de IA & Química
+Walysson Lima · Caxias/MA · Engenharia de IA & Química
