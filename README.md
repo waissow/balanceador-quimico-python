@@ -1,6 +1,9 @@
+![Balanceador Químico — equação balanceada com frações exatas](imagens/banner-balanceador-quimico-python.png)
+
+*Identidade Web Wild — lava + roxo, Montserrat Thin nos títulos.*
+
 # Balanceador Químico em Python
 
-![Balanceador Químico — equação balanceada com frações exatas](imagens/banner-balanceador-quimico-python.png)
 
 Balancear equação na mão é aquele exercício que todo mundo da química já fez mil vezes: chuta coeficiente, confere átomo, volta, ajusta... Eu estudo Engenharia de IA & Química, então resolvi do meu jeito — escrevi o programa que faz a conta do jeito certo, com álgebra, e ainda mostra a conferência pra eu não confiar de olhos fechados.
 
@@ -49,4 +52,4 @@ MIT — pode usar, estudar e adaptar. Se for da química também, me conta o que
 
 ---
 
-[Walysson Lima](https://github.com/waissow) · Fortaleza/CE e Caxias/MA · Engenharia de IA & Química
+[Walysson Lima](https://github.com/waissow) · Caxias/MA · Engenharia de IA & Química
