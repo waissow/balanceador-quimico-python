@@ -1,6 +1,6 @@
 ![Balanceador Químico — equação balanceada com frações exatas](imagens/banner-balanceador-quimico-python.png)
 
-*Identidade Web Wild — lava + roxo, Montserrat Thin nos títulos.*
+*Identidade Web Wild — preto e branco, Geist nos títulos.*
 
 # Balanceador Químico em Python
 
